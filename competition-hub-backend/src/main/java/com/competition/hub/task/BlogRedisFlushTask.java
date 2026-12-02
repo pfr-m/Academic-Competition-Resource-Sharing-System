@@ -39,7 +39,7 @@ public class BlogRedisFlushTask {
                 blogService.updateViewAndLikeSnapshot(blogId, viewCount, likeCount);
             }
         } catch (RuntimeException ignored) {
-            // Redis may be unavailable in local demos; skip this cycle and retry later.
+//            redis在本地，可能无法连接，先跳过这个环节
         }
     }
 
@@ -48,7 +48,7 @@ public class BlogRedisFlushTask {
             try {
                 target.add(Long.valueOf(key.substring(prefix.length())));
             } catch (NumberFormatException ignored) {
-                // Ignore malformed keys from manual Redis operations.
+//                忽略手动操作 Redis 导致的异常键
             }
         });
     }
