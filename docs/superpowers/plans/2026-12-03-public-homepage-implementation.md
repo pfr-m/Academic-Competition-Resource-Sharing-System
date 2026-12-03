@@ -30,7 +30,7 @@
 - Produces: `PUBLIC_HOME_COPY`, `PUBLIC_FEATURES`, `TEAM_FLOW`, `PRIVACY_ITEMS`, and `resolvePublicEntryAction(isLoggedIn: boolean): 'workspace' | 'auth'`.
 - Consumed by: `PublicHome.vue` and `App.vue`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```js
 import assert from 'node:assert/strict'
@@ -62,13 +62,13 @@ test('routes guests to auth and signed-in users to the workspace', () => {
 })
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL because `publicHome.ts` does not exist.
 
-- [ ] **Step 3: Add the typed public content and entry helper**
+- [x] **Step 3: Add the typed public content and entry helper**
 
 ```ts
 export const PUBLIC_HOME_COPY = {
@@ -104,13 +104,13 @@ export function resolvePublicEntryAction(isLoggedIn: boolean) {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: 3 tests pass, 0 fail.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add competition-hub/src/public/publicHome.ts competition-hub/src/public/publicHome.test.mjs
@@ -134,7 +134,7 @@ Add a test that reads `AuthPanel.vue` and asserts it contains “账号登录”
 
 - [ ] **Step 2: Run the test and verify it fails**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL with missing `AuthPanel.vue`.
 
@@ -160,7 +160,7 @@ Bind existing reactive state and methods to `AuthPanel`; keep the first-login ad
 
 - [ ] **Step 5: Run contract tests and build**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Run: `npm run build`
 
@@ -194,7 +194,7 @@ Assert that the public component sources contain the approved product name, four
 
 - [ ] **Step 2: Run tests to verify failure**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL because the public components do not exist.
 
@@ -208,7 +208,7 @@ Use existing Element Plus icons. Keep the hero left column focused on platform v
 
 - [ ] **Step 5: Run tests and build**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Run: `npm run build`
 
@@ -239,7 +239,7 @@ Assert `resolvePublicEntryAction(false)` returns `auth`, `resolvePublicEntryActi
 
 - [ ] **Step 2: Run the test and verify it fails for App integration**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL because `App.vue` still uses `login-screen`.
 
@@ -257,7 +257,7 @@ Update mount logic to render the public page immediately, attempt `/users/me`, a
 
 - [ ] **Step 6: Run focused tests and build**
 
-Run: `node --test src/public/publicHome.test.mjs src/operationRefresh.test.mjs src/teamApplicationRules.test.mjs src/downloadErrors.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs src/operationRefresh.test.mjs src/teamApplicationRules.test.mjs src/downloadErrors.test.mjs`
 
 Run: `npm run build`
 
@@ -286,7 +286,7 @@ Read `public-home.css` and assert it includes media queries for 960px and 640px,
 
 - [ ] **Step 2: Run the test and verify it fails**
 
-Run: `node --test src/public/publicHome.test.mjs`
+Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL because `public-home.css` does not exist.
 
@@ -304,7 +304,7 @@ Add `import './public/public-home.css'` after the existing global style import i
 
 - [ ] **Step 6: Run all frontend verification**
 
-Run: `node --test src/*.test.mjs src/public/*.test.mjs`
+Run: `node --experimental-strip-types --test src/*.test.mjs src/public/*.test.mjs`
 
 Run: `npm run build`
 
@@ -325,7 +325,7 @@ git commit -m "style: finish responsive public homepage"
 
 ## Final Verification
 
-- [ ] Run `node --test src/*.test.mjs src/public/*.test.mjs` from `competition-hub`.
+- [ ] Run `node --experimental-strip-types --test src/*.test.mjs src/public/*.test.mjs` from `competition-hub`.
 - [ ] Run `npm run build` from `competition-hub`.
 - [ ] Review `git diff --check` and `git status --short`.
 - [ ] Verify the desktop and mobile screenshots against the approved mockup.

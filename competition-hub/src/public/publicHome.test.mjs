@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  PUBLIC_FEATURES,
+  PUBLIC_HOME_COPY,
+  PRIVACY_ITEMS,
+  TEAM_FLOW,
+  resolvePublicEntryAction,
+} from './publicHome.ts'
+
+test('uses the approved customer-facing product identity', () => {
+  assert.equal(PUBLIC_HOME_COPY.productName, '学科竞赛综合服务系统')
+  assert.equal(PUBLIC_HOME_COPY.productNameEn, 'Competition Service Hub')
+
+  const customerCopy = JSON.stringify({ PUBLIC_HOME_COPY, PUBLIC_FEATURES, TEAM_FLOW, PRIVACY_ITEMS })
+  assert.doesNotMatch(customerCopy, /Spring Boot|Vue|MySQL|Redis/i)
+})
+
+test('describes every approved public section', () => {
+  assert.deepEqual(
+    PUBLIC_FEATURES.map(item => item.title),
+    ['竞赛资源库', '经验博客', '竞赛沙龙', '隐私组队'],
+  )
+  assert.equal(TEAM_FLOW.length, 3)
+  assert.ok(PRIVACY_ITEMS.length >= 4)
+})
+
+test('routes guests to auth and signed-in users to the workspace', () => {
+  assert.equal(resolvePublicEntryAction(false), 'auth')
+  assert.equal(resolvePublicEntryAction(true), 'workspace')
+})
