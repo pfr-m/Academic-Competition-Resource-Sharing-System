@@ -40,3 +40,23 @@ test('keeps authentication UI isolated from API calls', () => {
   assert.match(source, /emit\('login'\)/)
   assert.doesNotMatch(source, /\/api\//)
 })
+
+test('composes every approved public homepage section', () => {
+  const publicHome = readFileSync(new URL('./PublicHome.vue', import.meta.url), 'utf8')
+  const publicHero = readFileSync(new URL('./PublicHero.vue', import.meta.url), 'utf8')
+  const sectionSources = [
+    './PublicFeatures.vue',
+    './TeamFlow.vue',
+    './PrivacySection.vue',
+    './PublicFooter.vue',
+  ].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n')
+
+  assert.match(publicHome, /PUBLIC_HOME_COPY\.productName/)
+  assert.match(publicHero, /id="auth"/)
+  assert.match(publicHero, /<slot name="auth"/)
+  assert.match(sectionSources, /id="features"/)
+  assert.match(sectionSources, /id="team-flow"/)
+  assert.match(sectionSources, /id="privacy"/)
+  assert.match(sectionSources, /学科竞赛综合服务系统/)
+  assert.doesNotMatch(`${publicHome}\n${publicHero}\n${sectionSources}`, /Spring Boot|MySQL|Redis|>Vue</i)
+})

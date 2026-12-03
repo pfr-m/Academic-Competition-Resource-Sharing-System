@@ -188,25 +188,25 @@ git commit -m "refactor: extract authentication panel"
 - `PublicHero.vue` exposes an `auth` slot for `AuthPanel` and emits `enter-workspace`.
 - Static section components consume the constants from `publicHome.ts`.
 
-- [ ] **Step 1: Add failing source contract tests**
+- [x] **Step 1: Add failing source contract tests**
 
 Assert that the public component sources contain the approved product name, four section IDs (`features`, `team-flow`, `privacy`, `auth`), and a named `auth` slot.
 
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
 
 Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL because the public components do not exist.
 
-- [ ] **Step 3: Implement the public page composition**
+- [x] **Step 3: Implement the public page composition**
 
 Use semantic `header`, `nav`, `main`, `section`, and `footer` elements. Navigation buttons call `scrollIntoView({ behavior: 'smooth' })`. Feature cards are descriptive only while logged out and do not emit protected route navigation.
 
-- [ ] **Step 4: Implement the hero and four public sections**
+- [x] **Step 4: Implement the hero and four public sections**
 
 Use existing Element Plus icons. Keep the hero left column focused on platform value and the right column occupied by the auth slot. Render real approved content from `publicHome.ts` without fabricated metrics.
 
-- [ ] **Step 5: Run tests and build**
+- [x] **Step 5: Run tests and build**
 
 Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
@@ -214,7 +214,7 @@ Run: `npm run build`
 
 Expected: tests pass and Vite exits 0.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add competition-hub/src/public
