@@ -60,3 +60,12 @@ test('composes every approved public homepage section', () => {
   assert.match(sectionSources, /学科竞赛综合服务系统/)
   assert.doesNotMatch(`${publicHome}\n${publicHero}\n${sectionSources}`, /Spring Boot|MySQL|Redis|>Vue</i)
 })
+
+test('renders the public homepage instead of the legacy login-only screen', () => {
+  const appSource = readFileSync(new URL('../App.vue', import.meta.url), 'utf8')
+
+  assert.match(appSource, /<PublicHome v-if="!isLoggedIn"/)
+  assert.match(appSource, /import PublicHome from '\.\/public\/PublicHome\.vue'/)
+  assert.doesNotMatch(appSource, /class="login-screen"/)
+  assert.match(appSource, /window\.location\.href = '\/'/)
+})

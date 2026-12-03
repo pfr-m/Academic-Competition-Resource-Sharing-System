@@ -16,7 +16,7 @@
         <button type="button" @click="scrollTo('privacy')">隐私保障</button>
       </nav>
 
-      <el-button type="primary" :icon="LogIn" @click="handleEntry">
+      <el-button type="primary" :icon="SwitchButton" @click="handleEntry">
         {{ isLoggedIn ? '进入工作台' : '登录 / 注册' }}
       </el-button>
     </header>
@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { LogIn, Trophy } from '@element-plus/icons-vue'
+import { SwitchButton, Trophy } from '@element-plus/icons-vue'
 import { PUBLIC_HOME_COPY, resolvePublicEntryAction } from './publicHome'
 import PrivacySection from './PrivacySection.vue'
 import PublicFeatures from './PublicFeatures.vue'

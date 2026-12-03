@@ -1,6 +1,6 @@
 <template>
-  <section v-if="!isLoggedIn" class="login-screen">
-    <div class="login-panel">
+  <PublicHome v-if="!isLoggedIn" :is-logged-in="isLoggedIn" @enter-workspace="enterWorkspace">
+    <template #auth>
       <AuthPanel
         v-model:auth-tab="authTab"
         v-model:reset-password-visible="resetPasswordVisible"
@@ -17,21 +17,8 @@
         @send-reset-code="sendResetPasswordCode"
         @reset-password="resetPassword"
       />
-      <el-dialog v-model="firstLoginDialogVisible" title="欢迎，超级管理员" width="520px" :close-on-click-modal="false" :close-on-press-escape="false">
-        <el-alert title="您是平台的超级管理员" type="warning" :closable="false" show-icon />
-        <p>您拥有以下额外权限：</p>
-        <ul style="line-height: 2;">
-          <li><strong>设置管理员</strong> — 将任意用户提升为平台管理员</li>
-          <li><strong>取消管理员</strong> — 移除任意管理员身份</li>
-          <li><strong>转让超级管理员</strong> — 将超级管理员权限转让给其他用户，转让后您变为普通管理员</li>
-        </ul>
-        <p>首次登录提示关闭后可在后台再次查看。</p>
-        <template #footer>
-          <el-button type="primary" @click="acknowledgeFirstLogin">我知道了</el-button>
-        </template>
-      </el-dialog>
-    </div>
-  </section>
+    </template>
+  </PublicHome>
 
   <el-container v-else class="app-shell">
     <el-aside width="248px" class="sidebar">
@@ -40,8 +27,8 @@
           <el-icon><Trophy /></el-icon>
         </div>
         <div>
-          <strong>竞赛隐私组队系统</strong>
-          <span>资源 · 经验 · 沙龙 · 红娘</span>
+          <strong>学科竞赛综合服务系统</strong>
+          <span>资源 · 经验 · 沙龙 · 组队</span>
         </div>
       </div>
 
@@ -89,7 +76,7 @@
       <el-header class="topbar">
         <div>
           <el-breadcrumb separator="/">
-            <el-breadcrumb-item>学科竞赛服务平台</el-breadcrumb-item>
+            <el-breadcrumb-item>学科竞赛综合服务系统</el-breadcrumb-item>
             <el-breadcrumb-item>{{ viewTitle }}</el-breadcrumb-item>
           </el-breadcrumb>
           <div class="title-row">
@@ -933,6 +920,27 @@
       </el-main>
     </el-container>
   </el-container>
+
+  <el-dialog
+    v-model="firstLoginDialogVisible"
+    title="欢迎，超级管理员"
+    width="min(520px, 92vw)"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
+    append-to-body
+  >
+    <el-alert title="您是平台的超级管理员" type="warning" :closable="false" show-icon />
+    <p>您拥有以下额外权限：</p>
+    <ul style="line-height: 2;">
+      <li><strong>设置管理员</strong> — 将任意用户提升为平台管理员</li>
+      <li><strong>取消管理员</strong> — 移除任意管理员身份</li>
+      <li><strong>转让超级管理员</strong> — 将超级管理员权限转让给其他用户，转让后您变为普通管理员</li>
+    </ul>
+    <p>首次登录提示关闭后可在后台再次查看。</p>
+    <template #footer>
+      <el-button type="primary" @click="acknowledgeFirstLogin">我知道了</el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -947,6 +955,7 @@ import type { TeamApplicationStatus, TeamStatus } from './teamApplicationRules'
 import { getPendingApprovalTarget } from './teamApplicationRules'
 import { downloadErrorMessage } from './downloadErrors.js'
 import AuthPanel from './public/AuthPanel.vue'
+import PublicHome from './public/PublicHome.vue'
 import {
   ArrowLeft,
   ArrowDown,
@@ -1360,10 +1369,14 @@ async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>
 }
 
-async function clearAuthStorage() {
+function clearLocalAuthStorage() {
   loggedInUser.value = null
   localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(ROLE_KEY)
   sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(ROLE_KEY)
+}
+
+async function clearAuthStorage() {
+  clearLocalAuthStorage()
   // 通知后端清除 httpOnly cookie（fire-and-forget，失败不阻塞登出）
   try {
     await fetch(`${API_BASE}/auth/logout`, { method: 'POST', credentials: 'include' })
@@ -1372,7 +1385,7 @@ async function clearAuthStorage() {
 function handleSessionExpired() {
   if (sessionExpiredNotified) return; sessionExpiredNotified = true; void clearAuthStorage()
   ElMessage.warning('登录已过期，请重新登录')
-  window.setTimeout(() => { window.location.href = '/login' }, 500)
+  window.setTimeout(() => { window.location.href = '/' }, 500)
 }
 async function confirmAction(message: string) {
   await ElMessageBox.confirm(message, '操作确认', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' })
@@ -1480,6 +1493,9 @@ async function applyLoginResult(data: any) {
   const role = normalizeRole(data.user?.role)
   isApplyingAuth.value = true; selectedRole.value = role; isApplyingAuth.value = false
   localStorage.setItem(ROLE_KEY, selectedRole.value)
+  sessionExpiredNotified = false
+  activeView.value = 'dashboard'
+  window.history.replaceState({ view: 'dashboard' }, '', '/')
   if (data.firstLoginPrompted === false && role === 'superAdmin') firstLoginDialogVisible.value = true
   await refreshAll()
 }
@@ -1489,8 +1505,13 @@ function logout() {
   bookedSalonIds.value = []; bookedSalons.value = []; resources.splice(0, resources.length); blogs.splice(0, blogs.length)
   salons.splice(0, salons.length); teams.splice(0, teams.length); reviewQueue.splice(0, reviewQueue.length)
   salonAppointments.splice(0, salonAppointments.length); candidates.splice(0, candidates.length)
-  navigateTo('dashboard'); ElMessage.success('已退出登录')
+  activeView.value = 'dashboard'
+  window.history.replaceState({ view: 'public-home' }, '', '/')
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  ElMessage.success('已退出登录')
 }
+
+function enterWorkspace() { navigateTo('dashboard') }
 
 function goBack() { window.history.back() }
 function handleUserCommand(command: string) { if (command === 'logout') { logout(); return }; if (command === 'profile') navigateTo('profile') }
@@ -1508,16 +1529,25 @@ async function refreshAll() {
 }
 
 async function restoreSession() {
-  // token 由 httpOnly cookie 承载，前端读不到；直接调用 /users/me 验证 cookie 是否有效
+  // token 由 httpOnly cookie 承载；首次访问只探测会话，不触发全局过期提示。
   try {
-    const user = await api<any>('/users/me')
+    const response = await fetch(`${API_BASE}/users/me`, { credentials: 'include' })
+    if (!response.ok) {
+      clearLocalAuthStorage()
+      if (window.location.pathname !== '/') window.history.replaceState({ view: 'public-home' }, '', '/')
+      return
+    }
+    const user = await response.json()
     loggedInUser.value = user
     const role = normalizeRole(user.role)
     isApplyingAuth.value = true; selectedRole.value = role; isApplyingAuth.value = false
     localStorage.setItem(ROLE_KEY, role)
+    sessionExpiredNotified = false
+    syncViewFromLocation()
     await refreshAll()
-  } catch (error) {
-    handleSessionExpired()
+  } catch {
+    clearLocalAuthStorage()
+    if (window.location.pathname !== '/') window.history.replaceState({ view: 'public-home' }, '', '/')
   }
 }
 
@@ -2385,15 +2415,18 @@ async function acknowledgeFirstLogin() {
   catch (error) { ElMessage.error(error instanceof Error ? error.message : '操作失败') }
 }
 
-onMounted(() => {
-  if (window.location.pathname === '/login' && !isLoggedIn.value) {
-    window.history.replaceState({ view: 'login' }, '', '/login')
-    window.addEventListener('popstate', syncViewFromLocation); return
+function syncApplicationLocation() {
+  if (isLoggedIn.value) {
+    syncViewFromLocation()
+    return
   }
-  syncViewFromLocation()
-  window.history.replaceState({ view: activeView.value }, '', pathForView(activeView.value))
-  window.addEventListener('popstate', syncViewFromLocation)
+  if (window.location.pathname !== '/') window.history.replaceState({ view: 'public-home' }, '', '/')
+}
+
+onMounted(() => {
+  if (window.location.pathname === '/login') window.history.replaceState({ view: 'public-home' }, '', '/')
+  window.addEventListener('popstate', syncApplicationLocation)
   void restoreSession()
 })
-onUnmounted(() => { window.removeEventListener('popstate', syncViewFromLocation) })
+onUnmounted(() => { window.removeEventListener('popstate', syncApplicationLocation) })
 </script>

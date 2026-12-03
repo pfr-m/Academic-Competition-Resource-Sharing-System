@@ -233,29 +233,29 @@ git commit -m "feat: add public competition homepage"
 - Consumes: `resolvePublicEntryAction` and `PublicHome`.
 - Produces: logged-out root page, logged-in workspace entry, and logout return to `/`.
 
-- [ ] **Step 1: Add failing routing/session tests to the contract test**
+- [x] **Step 1: Add failing routing/session tests to the contract test**
 
 Assert `resolvePublicEntryAction(false)` returns `auth`, `resolvePublicEntryAction(true)` returns `workspace`, and the `App.vue` source uses `PublicHome` rather than `login-screen`.
 
-- [ ] **Step 2: Run the test and verify it fails for App integration**
+- [x] **Step 2: Run the test and verify it fails for App integration**
 
 Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL because `App.vue` still uses `login-screen`.
 
-- [ ] **Step 3: Integrate `PublicHome` and `AuthPanel`**
+- [x] **Step 3: Integrate `PublicHome` and `AuthPanel`**
 
 Render `PublicHome` when logged out and pass `AuthPanel` through the auth slot. Add `enterWorkspace()` that focuses auth for guests or navigates to `dashboard` for restored sessions.
 
-- [ ] **Step 4: Correct session-expiry and logout destinations**
+- [x] **Step 4: Correct session-expiry and logout destinations**
 
 Change session expiry navigation from `/login` to `/`. On logout, clear auth data, set `activeView` to `dashboard`, replace history with `/`, and allow the public homepage to render.
 
-- [ ] **Step 5: Keep protected data loading behind authentication**
+- [x] **Step 5: Keep protected data loading behind authentication**
 
 Update mount logic to render the public page immediately, attempt `/users/me`, and call `refreshAll()` only after session restoration succeeds. A failed restore must clear local auth state without showing a session-expired warning to first-time visitors.
 
-- [ ] **Step 6: Run focused tests and build**
+- [x] **Step 6: Run focused tests and build**
 
 Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs src/operationRefresh.test.mjs src/teamApplicationRules.test.mjs src/downloadErrors.test.mjs`
 
@@ -263,7 +263,7 @@ Run: `npm run build`
 
 Expected: all tests pass and Vite exits 0.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add competition-hub/src/App.vue competition-hub/src/public
