@@ -128,17 +128,17 @@ git commit -m "test: define public homepage contract"
 - Emits: `login`, `register`, `send-email-code`, `send-reset-code`, `reset-password`, and the matching `update:*` events for tab/dialog state.
 - Produces: a self-contained login, registration, and password-reset customer interface.
 
-- [ ] **Step 1: Extend the public contract test with source-level invariants**
+- [x] **Step 1: Extend the public contract test with source-level invariants**
 
 Add a test that reads `AuthPanel.vue` and asserts it contains “账号登录”, “邮箱注册”, “找回密码”, `emit('login')`, and no API URL.
 
-- [ ] **Step 2: Run the test and verify it fails**
+- [x] **Step 2: Run the test and verify it fails**
 
 Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
 Expected: FAIL with missing `AuthPanel.vue`.
 
-- [ ] **Step 3: Move the existing auth markup into `AuthPanel.vue`**
+- [x] **Step 3: Move the existing auth markup into `AuthPanel.vue`**
 
 Define typed props for `loginForm`, `registerForm`, `resetPasswordForm`, loading flags, and dialog state. Use computed setters for `authTab` and `resetPasswordVisible`. Emit the existing actions instead of calling APIs in the component.
 
@@ -154,11 +154,11 @@ const emit = defineEmits<{
 }>()
 ```
 
-- [ ] **Step 4: Replace only the old unauthenticated form block in `App.vue`**
+- [x] **Step 4: Replace only the old unauthenticated form block in `App.vue`**
 
 Bind existing reactive state and methods to `AuthPanel`; keep the first-login administrator dialog in `App.vue` because it is a post-authentication workflow.
 
-- [ ] **Step 5: Run contract tests and build**
+- [x] **Step 5: Run contract tests and build**
 
 Run: `node --experimental-strip-types --test src/public/publicHome.test.mjs`
 
@@ -166,7 +166,7 @@ Run: `npm run build`
 
 Expected: tests pass and Vite exits 0.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add competition-hub/src/public/AuthPanel.vue competition-hub/src/App.vue competition-hub/src/public/publicHome.test.mjs

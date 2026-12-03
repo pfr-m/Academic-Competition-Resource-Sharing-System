@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   PUBLIC_FEATURES,
@@ -28,4 +29,14 @@ test('describes every approved public section', () => {
 test('routes guests to auth and signed-in users to the workspace', () => {
   assert.equal(resolvePublicEntryAction(false), 'auth')
   assert.equal(resolvePublicEntryAction(true), 'workspace')
+})
+
+test('keeps authentication UI isolated from API calls', () => {
+  const source = readFileSync(new URL('./AuthPanel.vue', import.meta.url), 'utf8')
+
+  assert.match(source, /账号登录/)
+  assert.match(source, /邮箱注册/)
+  assert.match(source, /找回密码/)
+  assert.match(source, /emit\('login'\)/)
+  assert.doesNotMatch(source, /\/api\//)
 })

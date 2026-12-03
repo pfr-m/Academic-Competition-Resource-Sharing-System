@@ -1,55 +1,22 @@
 <template>
   <section v-if="!isLoggedIn" class="login-screen">
     <div class="login-panel">
-      <div class="brand-mark login-mark">
-        <el-icon><Trophy /></el-icon>
-      </div>
-      <h1>学科竞赛隐私组队系统</h1>
-      <el-tabs v-model="authTab" class="auth-tabs">
-        <el-tab-pane label="账号登录" name="password">
-          <el-form label-position="top" @submit.prevent>
-            <el-form-item label="账号">
-              <el-input v-model="loginForm.username" placeholder="请输入学号/工号" />
-            </el-form-item>
-            <el-form-item label="密码">
-              <el-input v-model="loginForm.password" type="password" show-password placeholder="请输入登录密码" @keyup.enter="loginAndLoad" />
-              <div class="form-tip">密码为 6-18 位字母与数字组合</div>
-            </el-form-item>
-            <el-button type="primary" :loading="loading" @click="loginAndLoad">登录系统</el-button>
-            <div class="auth-links">
-              <el-button text type="primary" @click="resetPasswordVisible = true">忘记密码？</el-button>
-            </div>
-          </el-form>
-        </el-tab-pane>
-        <el-tab-pane label="邮箱注册" name="register">
-          <el-form label-position="top" @submit.prevent>
-            <el-form-item label="学号 / 登录账号">
-              <el-input v-model="registerForm.studentNo" />
-            </el-form-item>
-            <el-form-item label="昵称">
-              <el-input v-model="registerForm.nickname" />
-            </el-form-item>
-            <el-form-item label="手机号">
-              <el-input v-model="registerForm.phone" />
-            </el-form-item>
-            <el-form-item label="邮箱">
-              <el-input v-model="registerForm.email">
-                <template #append>
-                  <el-button :loading="codeSending" @click="sendEmailCode">发送验证码</el-button>
-                </template>
-              </el-input>
-            </el-form-item>
-            <el-form-item label="邮箱验证码">
-              <el-input v-model="registerForm.code" />
-              <div class="form-tip code-tip">验证码已发送至您的邮箱，有效时间为 5 分钟，请勿泄露。</div>
-            </el-form-item>
-            <el-form-item label="密码">
-              <el-input v-model="registerForm.password" type="password" show-password @keyup.enter="registerByEmail" />
-            </el-form-item>
-            <el-button type="primary" :loading="loading" @click="registerByEmail">注册并登录</el-button>
-          </el-form>
-        </el-tab-pane>
-      </el-tabs>
+      <AuthPanel
+        v-model:auth-tab="authTab"
+        v-model:reset-password-visible="resetPasswordVisible"
+        :login-form="loginForm"
+        :register-form="registerForm"
+        :reset-password-form="resetPasswordForm"
+        :loading="loading"
+        :code-sending="codeSending"
+        :reset-code-sending="resetCodeSending"
+        :resetting-password="resettingPassword"
+        @login="loginAndLoad"
+        @register="registerByEmail"
+        @send-email-code="sendEmailCode"
+        @send-reset-code="sendResetPasswordCode"
+        @reset-password="resetPassword"
+      />
       <el-dialog v-model="firstLoginDialogVisible" title="欢迎，超级管理员" width="520px" :close-on-click-modal="false" :close-on-press-escape="false">
         <el-alert title="您是平台的超级管理员" type="warning" :closable="false" show-icon />
         <p>您拥有以下额外权限：</p>
@@ -61,29 +28,6 @@
         <p>首次登录提示关闭后可在后台再次查看。</p>
         <template #footer>
           <el-button type="primary" @click="acknowledgeFirstLogin">我知道了</el-button>
-        </template>
-      </el-dialog>
-      <el-dialog v-model="resetPasswordVisible" title="找回密码" width="460px">
-        <el-form label-position="top" @submit.prevent>
-          <el-form-item label="注册邮箱">
-            <el-input v-model="resetPasswordForm.email" placeholder="请输入注册时绑定的邮箱">
-              <template #append>
-                <el-button :loading="resetCodeSending" @click="sendResetPasswordCode">获取验证码</el-button>
-              </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="邮箱验证码">
-            <el-input v-model="resetPasswordForm.code" maxlength="6" placeholder="请输入 6 位验证码" />
-            <div class="form-tip code-tip">验证码已发送至您的邮箱，有效时间为 5 分钟，请勿泄露。</div>
-          </el-form-item>
-          <el-form-item label="新密码">
-            <el-input v-model="resetPasswordForm.newPassword" type="password" show-password placeholder="6-18 位字母与数字组合" @keyup.enter="resetPassword" />
-            <div class="form-tip">密码为 6-18 位字母与数字组合。</div>
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <el-button @click="resetPasswordVisible = false">取消</el-button>
-          <el-button type="primary" :loading="resettingPassword" @click="resetPassword">确认修改</el-button>
         </template>
       </el-dialog>
     </div>
@@ -1002,6 +946,7 @@ import { canApplyToTeam, getCurrentTeamParticipation } from './teamApplicationRu
 import type { TeamApplicationStatus, TeamStatus } from './teamApplicationRules'
 import { getPendingApprovalTarget } from './teamApplicationRules'
 import { downloadErrorMessage } from './downloadErrors.js'
+import AuthPanel from './public/AuthPanel.vue'
 import {
   ArrowLeft,
   ArrowDown,
