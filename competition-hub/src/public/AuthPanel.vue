@@ -11,15 +11,16 @@
       </div>
     </div>
 
-    <el-tabs v-model="activeAuthTab" class="auth-tabs">
+    <el-tabs v-model="activeAuthTab" class="auth-tabs" stretch>
       <el-tab-pane label="账号登录" name="password">
         <el-form label-position="top" @submit.prevent>
           <el-form-item label="账号">
-            <el-input v-model="loginForm.username" placeholder="请输入学号/工号" />
+            <el-input v-model="loginForm.username" :prefix-icon="User" placeholder="请输入学号或工号" />
           </el-form-item>
           <el-form-item label="密码">
             <el-input
               v-model="loginForm.password"
+              :prefix-icon="Lock"
               type="password"
               show-password
               placeholder="请输入登录密码"
@@ -29,7 +30,10 @@
           </el-form-item>
           <el-button type="primary" :loading="loading" @click="emit('login')">登录系统</el-button>
           <div class="auth-links">
-            <span>首次使用可通过邮箱完成注册</span>
+            <span class="auth-register-hint">
+              首次使用？可通过
+              <button type="button" class="auth-inline-link" @click="activeAuthTab = 'register'">邮箱注册</button>
+            </span>
             <el-button text type="primary" @click="resetDialogVisible = true">忘记密码？</el-button>
           </div>
         </el-form>
@@ -106,7 +110,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Key } from '@element-plus/icons-vue'
+import { Key, Lock, User } from '@element-plus/icons-vue'
 
 type AuthTab = 'password' | 'register'
 type LoginForm = { username: string; password: string }

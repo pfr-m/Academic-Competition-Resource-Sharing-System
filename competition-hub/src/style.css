@@ -29,36 +29,6 @@ textarea {
   min-height: 100vh;
 }
 
-.login-screen {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 24px;
-  background:
-    linear-gradient(135deg, rgba(19, 179, 139, 0.12), rgba(60, 118, 184, 0.14)),
-    #f3f6f8;
-}
-
-.login-panel {
-  width: min(520px, 100%);
-  padding: 28px;
-  border: 1px solid #d9e3ec;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 16px 45px rgba(21, 34, 56, 0.12);
-}
-
-.login-panel h1 {
-  margin: 16px 0 24px;
-  color: #17202a;
-  font-size: 24px;
-  letter-spacing: 0;
-}
-
-.login-panel .el-button {
-  width: 100%;
-}
-
 .auth-tabs {
   margin-top: 8px;
 }
@@ -81,12 +51,6 @@ textarea {
   padding-right: 0;
 }
 
-.login-mark {
-  width: 48px;
-  height: 48px;
-  font-size: 24px;
-}
-
 .app-shell {
   min-height: 100vh;
 }
@@ -104,19 +68,20 @@ textarea {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 8px 20px;
+  gap: 10px;
+  padding: 0 4px 20px;
 }
 
 .brand-mark {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
   background: #13b38b;
   color: #ffffff;
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .brand strong,
@@ -125,14 +90,16 @@ textarea {
 }
 
 .brand strong {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.35;
+  white-space: nowrap;
 }
 
 .brand span {
   margin-top: 3px;
   color: #b9c7d7;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .nav-menu {
@@ -476,6 +443,27 @@ textarea {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+.profile-skills-panel {
+  grid-column: 1 / -1;
+}
+
+.profile-skills-tip {
+  margin: 0 0 14px;
+  color: #607084;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.profile-skills-editor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-skills-editor .el-select {
+  flex: 1;
 }
 
 .panel-head {
@@ -1181,8 +1169,9 @@ textarea {
 
   .ticket,
   .candidate,
-  .blog-head {
-    align-items: flex-start;
+  .blog-head,
+  .profile-skills-editor {
+    align-items: stretch;
     flex-direction: column;
   }
 }

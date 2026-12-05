@@ -109,9 +109,9 @@
         <section v-if="activeView === 'dashboard'" class="view">
           <div class="hero-band">
             <div class="hero-copy">
-              <el-tag effect="dark" type="success">RBAC + 隐私优先</el-tag>
-              <h2>已经将资源分享、经验博客、沙龙预约、隐私组队放到同一个系统中</h2>
-              <p>普通学生可以浏览资料、写博客和组队；学长学姐可以发布沙龙经验；管理员审核内容、权限管理和人工撮合。</p>
+              <el-tag effect="dark" type="success">隐私优先 · 协作工作台</el-tag>
+              <h2>聚合竞赛资源、经验沉淀与可信组队，让备赛协作更高效</h2>
+              <p>在这里可以一站式获取历年备赛资料、阅读学长学姐实战复盘、预约专题竞赛沙龙，并在严格保护个人隐私的前提下匹配志同道合的参赛伙伴。</p>
               <div class="hero-actions">
                 <el-button type="primary" :icon="Download" @click="navigateTo('resources')">进入资源库</el-button>
                 <el-button :icon="ChatLineRound" @click="navigateTo('teams')">发布组队需求</el-button>
@@ -540,7 +540,7 @@
                       申请加入
                     </el-button>
                     <el-button type="primary" plain :loading="isActionPending(actionKey('team-approve', team.applicationId || team.id))" :disabled="!team.applied || team.unlocked || currentUser.role === 'student' || isActionPending(actionKey('team-approve', team.applicationId || team.id))" @click="approveTeam(team)">
-                      {{ currentUser.role === 'admin' ? '管理员同意' : '队长同意' }}
+                      {{ isContentAdmin ? '管理员同意' : '队长同意' }}
                     </el-button>
                     <el-button size="small" type="primary" plain :disabled="!canManageTeam(team)" @click="openTeamEditor(team)">编辑</el-button>
                     <el-button size="small" type="danger" plain :disabled="!canManageTeam(team)" @click="deleteTeam(team)">删除</el-button>
@@ -549,10 +549,10 @@
               </div>
               <el-pagination class="pager" background layout="prev, pager, next, sizes, total" :current-page="teamPage.current" :page-size="teamPage.size" :page-sizes="[3, 6, 9, 12]" :total="teamPage.total" @current-change="changeTeamPage" @size-change="changeTeamSize" />
             </el-tab-pane>
-            <el-tab-pane label="我的队伍申请管理" name="applications">
+            <el-tab-pane :label="isContentAdmin ? '队伍申请管理' : '我的队伍申请管理'" name="applications">
               <section class="panel">
                 <div class="panel-head">
-                  <h3>我的队伍申请</h3>
+                  <h3>{{ isContentAdmin ? '队伍申请' : '我的队伍申请' }}</h3>
                   <div class="head-actions">
                     <el-button type="primary" plain size="small" :disabled="selectedManageableApplicationIds.length === 0" @click="approveSelectedManageableApplications">批量同意</el-button>
                     <el-button type="info" plain size="small" :disabled="selectedManageableApplicationIds.length === 0" @click="rejectSelectedManageableApplications">批量拒绝</el-button>
@@ -577,10 +577,10 @@
                 <el-pagination class="pager" background layout="prev, pager, next, sizes, total" :current-page="teamApplicationPage.current" :page-size="teamApplicationPage.size" :page-sizes="[5, 8, 12, 20]" :total="teamApplicationPage.total" @current-change="changeTeamApplicationPage" @size-change="changeTeamApplicationSize" />
               </section>
             </el-tab-pane>
-            <el-tab-pane label="我的队伍成员管理" name="members">
+            <el-tab-pane :label="isContentAdmin ? '队伍成员管理' : '我的队伍成员管理'" name="members">
               <section class="panel">
                 <div class="panel-head">
-                  <h3>我的队伍成员</h3>
+                  <h3>{{ isContentAdmin ? '队伍成员' : '我的队伍成员' }}</h3>
                   <el-tag type="success">{{ teamMemberPage.total }} 人</el-tag>
                 </div>
                 <el-table :data="manageableTeamMembers" stripe>
@@ -659,9 +659,29 @@
                   <span>{{ ticket.date }} · {{ ticket.place }}</span>
                   <el-tag type="success">凭证码{{ ticket.certificateCode }}</el-tag>
                 </div>
-          </div>
-
-        </section>
+              </div>
+            </section>
+            <section class="panel profile-skills-panel">
+              <div class="panel-head">
+                <h3>我的技能标签</h3>
+                <el-tag type="info">{{ userSkills.length }} / 12</el-tag>
+              </div>
+              <p class="profile-skills-tip">设置的技能标签将展示在技术红娘组队的队员列表与匹配画像中，支持从预设选择或输入自定义标签后按回车添加。</p>
+              <div class="profile-skills-editor">
+                <el-select
+                  v-model="userSkills"
+                  multiple
+                  filterable
+                  allow-create
+                  default-first-option
+                  :multiple-limit="12"
+                  placeholder="请选择或输入技能标签（如 Python、算法设计）"
+                >
+                  <el-option v-for="skill in allSkills" :key="skill" :label="skill" :value="skill" />
+                </el-select>
+                <el-button type="primary" :loading="savingSkills" @click="saveUserSkills">保存技能标签</el-button>
+              </div>
+            </section>
           </div>
           <el-dialog v-model="passwordDialogVisible" title="修改登录密码" width="460px">
             <el-form label-position="top" @submit.prevent>
@@ -954,6 +974,7 @@ import { canApplyToTeam, getCurrentTeamParticipation } from './teamApplicationRu
 import type { TeamApplicationStatus, TeamStatus } from './teamApplicationRules'
 import { getPendingApprovalTarget } from './teamApplicationRules'
 import { downloadErrorMessage } from './downloadErrors.js'
+import { parseApiResponse } from './apiResponse'
 import AuthPanel from './public/AuthPanel.vue'
 import PublicHome from './public/PublicHome.vue'
 import {
@@ -1210,6 +1231,8 @@ const manageableTeamApplications = computed(() => teamApplications)
 const manageableTeamMembers = reactive<TeamMemberView[]>([])
 const privacyOptions = ['私密隐藏', '双向确认', '完全公开']
 const privacy = reactive({ realName: '双向确认', wechat: '双向确认', phone: '私密隐藏' })
+const userSkills = ref<string[]>([])
+const savingSkills = ref(false)
 const reviewQueue = reactive<ReviewView[]>([])
 const salonAppointments = reactive<SalonAppointmentView[]>([])
 const candidates = reactive<CandidateView[]>([])
@@ -1366,7 +1389,7 @@ async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
     if (response.status === 403) throw new Error(text || '没有权限执行该操作')
     throw new Error(text || `${response.status} ${response.statusText}`)
   }
-  return response.json() as Promise<T>
+  return parseApiResponse<T>(response)
 }
 
 function clearLocalAuthStorage() {
@@ -1487,9 +1510,32 @@ async function changePassword() {
   finally { passwordChanging.value = false }
 }
 
+function syncProfileSkills(user: any) {
+  userSkills.value = Array.isArray(user?.skills) ? user.skills.map(String) : []
+}
+
+async function saveUserSkills() {
+  savingSkills.value = true
+  try {
+    const updated = await api<any>('/users/me/skills', {
+      method: 'PATCH',
+      body: JSON.stringify({ skills: userSkills.value }),
+    })
+    loggedInUser.value = updated
+    syncProfileSkills(updated)
+    await Promise.allSettled([loadTeams(), loadTeamApplications(), loadTeamMembers()])
+    ElMessage.success('个人技能标签已更新')
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '技能标签保存失败')
+  } finally {
+    savingSkills.value = false
+  }
+}
+
 async function applyLoginResult(data: any) {
   // token 由后端通过 httpOnly cookie 下发，前端不持久化 token
   loggedInUser.value = data.user
+  syncProfileSkills(data.user)
   const role = normalizeRole(data.user?.role)
   isApplyingAuth.value = true; selectedRole.value = role; isApplyingAuth.value = false
   localStorage.setItem(ROLE_KEY, selectedRole.value)
@@ -1502,6 +1548,7 @@ async function applyLoginResult(data: any) {
 
 function logout() {
   firstLoginDialogVisible.value = false; void clearAuthStorage()
+  userSkills.value = []
   bookedSalonIds.value = []; bookedSalons.value = []; resources.splice(0, resources.length); blogs.splice(0, blogs.length)
   salons.splice(0, salons.length); teams.splice(0, teams.length); reviewQueue.splice(0, reviewQueue.length)
   salonAppointments.splice(0, salonAppointments.length); candidates.splice(0, candidates.length)
@@ -1539,6 +1586,7 @@ async function restoreSession() {
     }
     const user = await response.json()
     loggedInUser.value = user
+    syncProfileSkills(user)
     const role = normalizeRole(user.role)
     isApplyingAuth.value = true; selectedRole.value = role; isApplyingAuth.value = false
     localStorage.setItem(ROLE_KEY, role)

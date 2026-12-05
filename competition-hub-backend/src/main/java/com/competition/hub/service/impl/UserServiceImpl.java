@@ -141,6 +141,30 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
+    public User updateSkills(Long userId, List<String> skills) {
+        User user = requireUser(userId);
+        List<String> normalized = (skills == null ? List.<String>of() : skills).stream()
+                .filter(item -> item != null && !item.isBlank())
+                .map(String::trim)
+                .distinct()
+                .toList();
+        if (normalized.size() > 12) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "技能标签最多支持 12 个");
+        }
+        if (normalized.stream().anyMatch(tag -> tag.length() > 24)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "单个技能标签长度不能超过 24 个字符");
+        }
+        try {
+            user.setSkills(objectMapper.writeValueAsString(normalized));
+        } catch (JsonProcessingException error) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "技能标签保存失败");
+        }
+        user.setUpdatedAt(LocalDateTime.now());
+        updateById(user);
+        return user;
+    }
+
+    @Override
     public boolean canSeeSensitive(Long viewerId, Long ownerId, String visibility) {
         if (viewerId.equals(ownerId) || "PUBLIC".equals(visibility)) {
             return true;

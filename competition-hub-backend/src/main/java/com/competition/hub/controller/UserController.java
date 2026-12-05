@@ -93,6 +93,13 @@ public class UserController {
         return userService.safeUser(updated, principal.id());
     }
 
+    @PatchMapping("/me/skills")
+    public Map<String, Object> updateSkills(@AuthenticationPrincipal AuthPrincipal principal,
+                                            @RequestBody(required = false) UpdateSkillsRequest request) {
+        User updated = userService.updateSkills(principal.id(), request == null ? List.of() : request.skills());
+        return userService.safeUser(updated, principal.id());
+    }
+
     @GetMapping("/{id}/profile")
     public Map<String, Object> profile(@AuthenticationPrincipal AuthPrincipal principal, @PathVariable long id) {
         return userService.safeUser(userService.requireUser(id), principal.id());
@@ -136,6 +143,9 @@ public class UserController {
 
 
     public record UpdatePrivacyRequest(PrivacyLevel realName, PrivacyLevel wechat, PrivacyLevel phone) {
+    }
+
+    public record UpdateSkillsRequest(List<String> skills) {
     }
 }
 

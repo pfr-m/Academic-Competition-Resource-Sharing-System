@@ -24,6 +24,8 @@ public interface UserService extends IService<User> {
 
     User updatePrivacy(Long userId, String realNameVisibility, String wechatVisibility, String phoneVisibility);
 
+    User updateSkills(Long userId, List<String> skills);
+
     boolean canSeeSensitive(Long viewerId, Long ownerId, String visibility);
 
     List<String> skills(User user);

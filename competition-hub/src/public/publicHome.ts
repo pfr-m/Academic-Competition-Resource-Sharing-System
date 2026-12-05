@@ -42,6 +42,38 @@ export const PRIVACY_ITEMS = [
   '关键内容和操作受角色权限约束',
 ] as const
 
+export const PUBLIC_ROLES = [
+  {
+    key: 'student',
+    badge: '参赛学生',
+    title: '一站式备赛与组队',
+    description: '检索历年赛题与获奖模板、阅读参赛复盘博客、预约沙龙交流，并以隐私优先方式寻找互补队友。',
+    highlights: ['竞赛资料检索与下载', '隐私画像匹配队友', '沙龙报名与凭证获取'],
+  },
+  {
+    key: 'mentor',
+    badge: '学长学姐 / 导师',
+    title: '经验沉淀与交流指导',
+    description: '发布 Markdown 技术复盘与避坑指南，发起专题沙龙并管理名额，帮助更多同学高效备赛。',
+    highlights: ['经验博客与图文发布', '竞赛沙龙发起与主讲', '互动评论与答疑交流'],
+  },
+  {
+    key: 'admin',
+    badge: '审核与管理',
+    title: '秩序维护与精准撮合',
+    description: '对资源、博客、沙龙和组队需求进行内容把关，并支持基于脱敏画像的权限管理与协同保障。',
+    highlights: ['全流程内容审核队列', '角色权限分级管理', '合规组队与台账保障'],
+  },
+] as const
+
+export const COVERED_CONTESTS = [
+  '蓝桥杯',
+  '数学建模',
+  '程序设计',
+  'ACM-ICPC',
+  '创新创业',
+] as const
+
 export function resolvePublicEntryAction(isLoggedIn: boolean) {
   return isLoggedIn ? 'workspace' : 'auth'
 }
